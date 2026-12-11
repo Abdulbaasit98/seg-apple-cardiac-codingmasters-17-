@@ -104,8 +104,34 @@ Barcha raqamlar: [`assets/test_metrics_all.json`](assets/test_metrics_all.json).
 ![](assets/apple_disease/curves_segformer.png)
 </details>
 
-## Xulosa
-_(muallif tomonidan yoziladi)_
+## Segmentation xulosasi
+
+**1. Eng yaxshi model:** ikkala datasetda ham SegFormer (cardiac mIoU 0.9528, apple 0.8609).
+smp_unet undan juda kam farq qiladi (0.9501 va 0.8573). Pretrained modellar from-scratch UNet'dan
+cardiac'da ~0.045, apple'da ~0.067 mIoU yuqori. Sababi: ResNet34 encoder ImageNet'da qirra, tekstura
+va shakllarni oldindan o'rgangan, from-scratch UNet esa hammasini noldan o'rganadi.
+Taqqoslash rasmida bu yaqqol ko'rinadi: UNet yurakdan tashqarida ortiqcha "dog'lar" chiqargan
+(bir rasmda IoU 0.741 gacha tushgan), pretrained modellarning chegaralari esa silliq.
+
+**2. Qiyinroq dataset: apple_disease.** Obyekt IoU cardiac'da 0.85–0.92, apple'da 0.60–0.73.
+Bargdagi kasallik dog'lari mayda va tarqoq; mayda obyektda bir necha piksel xato ham IoU'ni keskin tushiradi.
+Yurak esa bitta katta, aniq chegarali obyekt. Eng mayda dog'da uchala model ham ~0.80–0.83 IoU olgan.
+
+**3. PA aldaydi:** apple'da UNet PA = 0.9864, lekin obyekt IoU atigi 0.60.
+Piksellarning aksariyati fon, shuning uchun PA doim yuqori. Asosiy metrika sifatida mIoU / obyekt IoU olinishi kerak.
+
+**4. Train holati va overfitting:** barcha modellarda train va val egri chiziqlari bir-biriga yaqin,
+ya'ni sezilarli overfitting yo'q. UNet'da val egri chizig'i train'dan yuqori: train paytida Dropout ishlaydi,
+validation paytida esa o'chiriladi. 6 ta modeldan 4 tasida eng yaxshi epoch oxirgi epoch bo'ldi,
+ya'ni modellar hali yaxshilanmoqda. cardiac smp_unet esa 9-epochda eng yaxshi natijaga chiqdi va
+EarlyStopping 14-epochda to'xtatdi. Ko'proq epoch (ayniqsa from-scratch UNet uchun) natijani yana oshirishi mumkin.
+
+**5. Tezlik:** UNet'da parametr ~4 barobar kam (6.4M vs 22–24M), lekin u ~2.5 barobar sekin (11–12 ms vs ~4.5 ms).
+UNet 256×256 to'liq o'lchamda 64 kanal bilan ishlaydi (hisob ko'p), ResNet encoder esa rasmni boshidanoq kichraytiradi.
+Parametrlar soni tezlikni belgilamaydi. Amaliyot uchun SegFormer yoki smp_unet ham aniqroq, ham tezroq.
+
+**Cheklovlar:** apple_disease natijalari datasetning 30% qismida (`--subset 0.3`) va 15 epochda olingan.
+Tezlik Colab GPU'da, batch 16, FP32 rejimida o'lchangan.
 
 ## Classification natijalari
 
