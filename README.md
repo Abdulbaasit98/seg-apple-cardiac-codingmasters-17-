@@ -108,4 +108,95 @@ Barcha raqamlar: [`assets/test_metrics_all.json`](assets/test_metrics_all.json).
 _(muallif tomonidan yoziladi)_
 
 ## Classification natijalari
-Hali o'lchanmagan.
+
+Test to'plamida, eng yaxshi val accuracy checkpoint'i bilan. Rasm o'lchami 160×160, Colab GPU.
+Imagenette: rasmiy `val` qismi test (3,925 rasm). Flickr8k: label olgan rasmlarning 10% i test (570 rasm).
+
+| Dataset | Tajriba | Model | Pretrained | Epochs (best) | Test acc | Macro F1 |
+|---|---|---|---|---:|---:|---:|
+| imagenette | baseline | SimpleCNN (0.39M) | yo'q | 14 (9) | 0.7256 | 0.7254 |
+| imagenette | improved | ResNet18 (11.2M) | yo'q | 30 (30) | 0.8711 | 0.8706 |
+| imagenette | pretrained | ResNet18 (11.2M) | ImageNet | 20 (15) | **0.9605** | **0.9605** |
+| flickr8k | baseline | SimpleCNN (0.39M) | yo'q | 18 (13) | 0.5947 | 0.5701 |
+| flickr8k | improved | ResNet18 (11.2M) | yo'q | 30 (26) | 0.6614 | 0.6626 |
+| flickr8k | pretrained | ResNet18 (11.2M) | ImageNet | 15 (10) | **0.8263** | **0.8297** |
+
+Barcha raqamlar: [`assets/cls/test_metrics_all.json`](assets/cls/test_metrics_all.json).
+
+### Validation egri chiziqlari
+**Imagenette**
+
+![](assets/cls/imagenette/compare_curves.png)
+
+**Flickr8k**
+
+![](assets/cls/flickr8k/compare_curves.png)
+
+### Confusion matrix
+| | baseline | improved | pretrained |
+|---|---|---|---|
+| Imagenette | ![](assets/cls/imagenette/confusion_baseline.png) | ![](assets/cls/imagenette/confusion_improved.png) | ![](assets/cls/imagenette/confusion_pretrained.png) |
+| Flickr8k | ![](assets/cls/flickr8k/confusion_baseline.png) | ![](assets/cls/flickr8k/confusion_improved.png) | ![](assets/cls/flickr8k/confusion_pretrained.png) |
+
+<details>
+<summary>Test namunalari (yashil = to'g'ri, qizil = xato)</summary>
+
+**Imagenette**: baseline, improved, pretrained
+
+![](assets/cls/imagenette/samples_baseline.png)
+![](assets/cls/imagenette/samples_improved.png)
+![](assets/cls/imagenette/samples_pretrained.png)
+
+**Flickr8k**: baseline, improved, pretrained
+
+![](assets/cls/flickr8k/samples_baseline.png)
+![](assets/cls/flickr8k/samples_improved.png)
+![](assets/cls/flickr8k/samples_pretrained.png)
+</details>
+
+<details>
+<summary>Har bir tajriba uchun train/val learning curves</summary>
+
+![](assets/cls/imagenette/curves_baseline.png)
+![](assets/cls/imagenette/curves_improved.png)
+![](assets/cls/imagenette/curves_pretrained.png)
+![](assets/cls/flickr8k/curves_baseline.png)
+![](assets/cls/flickr8k/curves_improved.png)
+![](assets/cls/flickr8k/curves_pretrained.png)
+</details>
+
+### Classification xulosasi
+
+**1. baseline → improved (ikkalasi ham 0 dan o'qitilgan):**
+Imagenette'da accuracy 0.726 dan 0.871 ga (+14.6 punkt), Flickr8k'da 0.595 dan 0.661 ga (+6.7 punkt) oshdi.
+`improved` da bir vaqtda bir nechta narsa o'zgardi: SimpleCNN → ResNet18, kuchli augmentatsiya
+(TrivialAugment, RandomErasing), AdamW + weight decay, cosine lr, label smoothing 0.1.
+Shuning uchun har birining alohida hissasini aniq aytib bo'lmaydi; buni bilish uchun ablation
+(har bir o'zgarishni alohida yoqib ko'rish) kerak.
+Confusion matrix'da baseline ko'p class'larni "gas pump" deb adashtirgan
+(church 68 ta, garbage truck 58, French horn 49), ya'ni asosan rang va umumiy shaklga tayangan.
+improved'da bu xatolar keskin kamaydi; eng qiyin class "chain saw" bo'lib qoldi.
+Baseline'ning val egri chizig'i juda notekis (augmentatsiya yo'q), improved'da esa barqaror o'sadi.
+
+**2. Nima uchun pretrained eng yuqori:**
+ResNet18 ImageNet'da oldindan o'qitilgan, shuning uchun qirra, tekstura va obyekt qismlarini allaqachon taniydi.
+Flickr8k'da u improved'dan +16.5 punkt yuqori (0.826 vs 0.661): kichik datasetda 0 dan o'qitish yetarli emas.
+Imagenette'da bu adolatli solishtiruv emas: Imagenette ImageNet'ning 10 ta class'idan olingan,
+ya'ni pretrained model aynan shu class'larni pre-training paytida ko'rgan.
+Shuning uchun haqiqiy yaxshilanishni baseline va improved solishtiradi.
+Flickr8k'da pretrained modelda overfitting bor: train accuracy ~0.98 ga chiqqan, val esa ~0.81 da qolgan.
+
+**3. Flickr8k: adashtirilgan class'lar va pseudo-label ishonchliligi:**
+`dog` eng oson class (pretrained: 178 tadan 168 tasi to'g'ri). Asosiy xato child ↔ adult orasida:
+pretrained'da 51 ta adult rasm child deb, 28 ta child rasm adult deb topilgan.
+baseline esa adult rasmlarning ko'pini child deb bergan (199 tadan 141 tasi).
+Xatolarning bir qismi label'ning o'zida: label'lar izohlardagi kalit so'zlardan olingan va
+"girl" so'zi yosh ayollar uchun ham ishlatiladi; namunalarda ikki yosh ayol `child` deb belgilangan.
+Ya'ni pseudo-label'lar `dog` uchun ishonchli, lekin child/adult chegarasida shovqinli,
+bu esa erishish mumkin bo'lgan eng yuqori accuracy'ni ham cheklaydi.
+
+**4. EarlyStopping:**
+- Imagenette: baseline 14-epochda to'xtadi (eng yaxshisi 9-epoch), pretrained 20-epochda (eng yaxshisi 15).
+- Flickr8k: baseline 18-epochda (eng yaxshisi 13), pretrained 15-epochda (eng yaxshisi 10).
+- improved ikkala datasetda ham 30 epochgacha bordi (eng yaxshisi 30 va 26), ya'ni hali o'sib bormoqda:
+  ko'proq epoch berilsa natija yana oshishi mumkin.
