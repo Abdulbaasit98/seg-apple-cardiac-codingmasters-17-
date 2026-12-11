@@ -1,0 +1,116 @@
+[
+  {
+    "test_loss": 0.0680138022999543,
+    "test_pa": 0.9739109987468388,
+    "test_miou": 0.9076393345229459,
+    "test_iou_per_class": [
+      0.969557254057935,
+      0.8457214149879567
+    ],
+    "ms_per_image": 12.286992431376023,
+    "n_test": 173,
+    "model": "unet_scratch",
+    "dataset": "cardiac",
+    "params": 6412674,
+    "best_epoch": 20,
+    "best_val_miou": 0.9107259129897929,
+    "epochs_run": 20,
+    "img_size": 256,
+    "device": "cuda"
+  },
+  {
+    "test_loss": 0.0337414796857131,
+    "test_pa": 0.9864981767070087,
+    "test_miou": 0.9501261425091023,
+    "test_iou_per_class": [
+      0.9841638763619578,
+      0.916088408656247
+    ],
+    "ms_per_image": 4.564684939522275,
+    "n_test": 173,
+    "model": "smp_unet",
+    "dataset": "cardiac",
+    "params": 24436514,
+    "best_epoch": 9,
+    "best_val_miou": 0.9540761433301073,
+    "epochs_run": 14,
+    "img_size": 256,
+    "device": "cuda"
+  },
+  {
+    "test_loss": 0.031686776183071856,
+    "test_pa": 0.987198757987491,
+    "test_miou": 0.9527577529322055,
+    "test_iou_per_class": [
+      0.984969531448545,
+      0.9205459744158662
+    ],
+    "ms_per_image": 4.551283885977861,
+    "n_test": 173,
+    "model": "segformer",
+    "dataset": "cardiac",
+    "params": 21876802,
+    "best_epoch": 20,
+    "best_val_miou": 0.9574949982800083,
+    "epochs_run": 20,
+    "img_size": 256,
+    "device": "cuda"
+  },
+  {
+    "test_loss": 0.03551291426022848,
+    "test_pa": 0.9863997377828863,
+    "test_miou": 0.794063485926729,
+    "test_iou_per_class": [
+      0.9861140714829381,
+      0.6020129003705201
+    ],
+    "ms_per_image": 11.202916986471081,
+    "n_test": 339,
+    "model": "unet_scratch",
+    "dataset": "apple_disease",
+    "params": 6412674,
+    "best_epoch": 15,
+    "best_val_miou": 0.8181567899234006,
+    "epochs_run": 15,
+    "img_size": 256,
+    "device": "cuda"
+  },
+  {
+    "test_loss": 0.02388897235161875,
+    "test_pa": 0.9903843072311717,
+    "test_miou": 0.8573098176819443,
+    "test_iou_per_class": [
+      0.9901348666053443,
+      0.7244847687585442
+    ],
+    "ms_per_image": 4.268657493028669,
+    "n_test": 339,
+    "model": "smp_unet",
+    "dataset": "apple_disease",
+    "params": 24436514,
+    "best_epoch": 14,
+    "best_val_miou": 0.8718062900864157,
+    "epochs_run": 15,
+    "img_size": 256,
+    "device": "cuda"
+  },
+  {
+    "test_loss": 0.023295163877506173,
+    "test_pa": 0.9905709685829185,
+    "test_miou": 0.8609155358496292,
+    "test_iou_per_class": [
+      0.9903223542750481,
+      0.7315087174242104
+    ],
+    "ms_per_image": 4.58546655367961,
+    "n_test": 339,
+    "model": "segformer",
+    "dataset": "apple_disease",
+    "params": 21876802,
+    "best_epoch": 15,
+    "best_val_miou": 0.8742899903461332,
+    "epochs_run": 15,
+    "img_size": 256,
+    "device": "cuda"
+  }
+]
