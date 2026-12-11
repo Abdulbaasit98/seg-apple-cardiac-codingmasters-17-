@@ -2,36 +2,42 @@
 
 CodingMasters-6 (TeachAI-UZ), 17-topshiriq.
 
-## Vazifa
-1. **Image classification**: Flickr8k va Imagenette (torchvision), oldingi natijani yaxshilash.
-2. **Semantic segmentation**: `apple_disease` va `cardiac` datasetlari:
-   - CustomDataset + vizualizatsiya
-   - train / validation / test split va DataLoader'lar
-   - Modellar: from-scratch UNet va `segmentation_models_pytorch` modellari
-   - Train + validation loop
-   - Learning curves (loss, mIoU, PA) bo'yicha solishtirish
-   - Inference va performance analysis
+Ikki dataset uchun bitta umumiy kod. From-scratch UNet va `segmentation_models_pytorch` modellari
+(UNet, SegFormer, DeepLabV3+, FPN) bir xil sharoitda o'qitilib, solishtiriladi.
 
-## Fayllar
-| Fayl | Vazifasi | Holat |
+## Datasetlar
+| | apple_disease | cardiac |
 |---|---|---|
-| `dataset_yuklab_olish.py` | Kaggle'dan datasetlarni yuklash | tayyor |
-| `unet.py` | From-scratch UNet | tayyor (softmax TODO) |
-| `unet_benchmark.py` | Upsample mode'larini solishtirish | tayyor |
-| `dataset.py` | CustomDataset + chizish | tayyor |
-| `loaders.py` | Split + DataLoader | rejada |
-| `metrics.py` | PA, mIoU | rejada |
-| `train.py` | Train + validation loop | rejada |
-| `inference.py` | Inference + vizualizatsiya | rejada |
-| `classification.py` | 1-qism | rejada |
+| Juftlar soni | 11,297 | 1,717 |
+| Rasm | 512×512 RGB `.jpg` | 512×512 kulrang `.png` |
+| Class'lar | 2 (fon, kasallik) | 2 (fon, yurak) |
 
-## Natijalar
-Hali o'lchanmagan. Train qilingandan keyin to'ldiriladi.
+## Kod tuzilishi
+| Fayl | Vazifasi |
+|---|---|
+| `config.py` | barcha sozlamalar |
+| `dataset_yuklab_olish.py` | Kaggle'dan datasetlarni yuklash |
+| `dataset.py` | (i) `SegDataset`, augmentatsiya, chizish |
+| `loaders.py` | (ii) seed bilan 80/10/10 split, DataLoader'lar |
+| `unet.py`, `models.py` | (iii) from-scratch UNet va smp modellari |
+| `metrics.py` | PA, mIoU (butun epoch bo'yicha yig'ib hisoblanadi) |
+| `train.py` | (iv) train + validation, eng yaxshi modelni saqlash, EarlyStopping, AMP |
+| `plot.py` | (v) learning curves va modellar taqqoslovi |
+| `inference.py` | (vi, vii) test metrikalari, vizualizatsiya, yonma-yon taqqoslash |
+| `main.py` | hammasini ishga tushiradi |
+| `17_topshiriq_segmentation.ipynb` | Colab notebook, har qadam o'zbekcha izohlangan |
 
 ## Ishga tushirish
 ```bash
 pip install -r requirements.txt
-# Kaggle API kaliti: ~/.kaggle/kaggle.json (repo'ga qo'shilmaydi)
+# Kaggle kaliti: ~/.kaggle/kaggle.json (repo'ga qo'shilmaydi)
 python dataset_yuklab_olish.py
-python dataset.py
+
+python main.py --dataset cardiac --model unet_scratch
+python main.py --dataset cardiac --model segformer
+python main.py --dataset cardiac --compare unet_scratch segformer   # yonma-yon taqqoslash
 ```
+Natijalar: `outputs/{dataset}/{model}/` (`curves.png`, `inference.png`, `test_metrics.json`, `best_model.pt`).
+
+## Natijalar
+Hali o'lchanmagan. Colab'da train qilingandan keyin shu yerga test natijalari jadvali va grafiklar qo'shiladi.
