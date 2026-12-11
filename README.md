@@ -18,7 +18,7 @@ CodingMasters-6 (TeachAI-UZ), 17-topshiriq.
 | `dataset_yuklab_olish.py` | Kaggle'dan datasetlarni yuklash | tayyor |
 | `unet.py` | From-scratch UNet | tayyor (softmax TODO) |
 | `unet_benchmark.py` | Upsample mode'larini solishtirish | tayyor |
-| `dataset.py` | CustomDataset + chizish | jarayonda |
+| `dataset.py` | CustomDataset + chizish | tayyor |
 | `loaders.py` | Split + DataLoader | rejada |
 | `metrics.py` | PA, mIoU | rejada |
 | `train.py` | Train + validation loop | rejada |

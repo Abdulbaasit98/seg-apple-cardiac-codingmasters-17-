@@ -6,3 +6,4 @@ datasetlar/
 *.pt
 kaggle.json
 .env
+samples_*.png
