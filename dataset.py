@@ -1,6 +1,6 @@
 """(i) CustomDataset + datani chizib ko'rsatish.
 
-Siz to'ldirasiz: TODO belgilangan joylar.
+Rasmlar: root/images, maskalar: root/labels.
 """
 import glob
 import os
