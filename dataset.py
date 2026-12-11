@@ -1,23 +1,26 @@
-"""(i) CustomDataset + datani chizib ko'rsatish.
+"""(i) CustomDataset, augmentatsiya va datani chizib ko'rsatish.
 
 Rasmlar: root/images, maskalar: root/labels.
 """
 import glob
 import os
 
+import albumentations as A
 import matplotlib.pyplot as plt
 import numpy as np
+from albumentations.pytorch import ToTensorV2
 from PIL import Image
 from torch.utils.data import Dataset
+
+import config as cfg
 
 
 class SegDataset(Dataset):
     def __init__(self, root, transform=None):
-        # root/images/*  -> rasmlar (apple: .jpg, cardiac: .png)
-        # root/labels/*  -> maskalar (.png)
-        # sorted() shart: rasm[i] <-> mask[i] juft bo'lishi kerak.
+        # sorted() shart: rasm[i] <-> mask[i] juft bo'lishi kerak
         self.img_paths = sorted(glob.glob(os.path.join(root, "images", "*")))
         self.mask_paths = sorted(glob.glob(os.path.join(root, "labels", "*")))
+        assert len(self.img_paths) > 0, f"Rasm topilmadi: {root}/images"
         assert len(self.img_paths) == len(self.mask_paths), "Rasm va mask soni teng emas!"
 
         # Juftlar nomi bo'yicha mosligini tekshirish (kengaytmasiz)
@@ -31,12 +34,9 @@ class SegDataset(Dataset):
 
     def __getitem__(self, idx):
         img = np.array(Image.open(self.img_paths[idx]).convert("RGB"))
+        # apple mask: mode "1" -> convert("L") -> 0/255; cardiac mask: 0/255
         mask = np.array(Image.open(self.mask_paths[idx]).convert("L"))
-
-        # apple_disease mask: mode "1" (False/True) -> convert("L") -> 0/255
-        # cardiac mask: mode "L", 0/255
-        # Ikkalasi uchun ham: 0 = fon, 1 = obyekt (kasallik / yurak)
-        mask = (mask > 127).astype(np.int64)
+        mask = (mask > 127).astype(np.int64)  # 0 = fon, 1 = obyekt
 
         if self.transform is not None:
             # albumentations: rasm va mask BIRGA o'zgaradi
@@ -45,8 +45,21 @@ class SegDataset(Dataset):
         return img, mask
 
 
+def get_transforms(train):
+    """Train uchun augmentatsiya bor, val/test uchun yo'q (faqat resize + normalize)."""
+    tfs = [A.Resize(cfg.IMG_SIZE, cfg.IMG_SIZE)]
+    if train:
+        tfs += [
+            A.HorizontalFlip(p=0.5),
+            A.VerticalFlip(p=0.5),
+            A.RandomBrightnessContrast(p=0.3),
+        ]
+    tfs += [A.Normalize(mean=cfg.MEAN, std=cfg.STD), ToTensorV2()]
+    return A.Compose(tfs)
+
+
 def show_samples(ds, n=6, save_path=None):
-    """PDF'dagi namunadek: har satrda 2 juft (Original Image | GT Mask)."""
+    """Har satrda 2 juft: Original Image | GT Mask (transformsiz dataset kerak)."""
     rows = n // 2
     fig, axes = plt.subplots(rows, 4, figsize=(12, 3 * rows))
     for i, ax in enumerate(axes.reshape(-1, 2)):
@@ -59,12 +72,12 @@ def show_samples(ds, n=6, save_path=None):
             a.axis("off")
     plt.tight_layout()
     if save_path:
-        plt.savefig(save_path)
+        plt.savefig(save_path, dpi=100)
     plt.show()
 
 
 if __name__ == "__main__":
-    for name in ["apple_disease", "cardiac"]:
-        ds = SegDataset(f"datasetlar/{name}/{name}")
+    for name, root in cfg.DATASETS.items():
+        ds = SegDataset(root)
         print(f"{name}: {len(ds)} ta juft")
         show_samples(ds, save_path=f"samples_{name}.png")

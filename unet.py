@@ -23,12 +23,12 @@ class UNetBlock(nn.Module):
 
 
 class DownSampling(nn.Module):
-    def __init__(self, in_chs, out_chs, ks=3, p=1, act_func="ReLU"):
+    def __init__(self, in_chs, out_chs, ks=3, p=1, act_func="ReLU", dropout_rate=0.3):
         super().__init__()
         # ii: AvgPool2d ishlatish
         self.down = nn.Sequential(
             nn.AvgPool2d(kernel_size=2, stride=2),
-            UNetBlock(in_chs, out_chs, ks=ks, p=p, act_func=act_func),
+            UNetBlock(in_chs, out_chs, ks=ks, p=p, act_func=act_func, dropout_rate=dropout_rate),
         )
 
     def forward(self, x):
@@ -36,7 +36,7 @@ class DownSampling(nn.Module):
 
 
 class UpSampling(nn.Module):
-    def __init__(self, in_chs, out_chs, mode="bilinear"):
+    def __init__(self, in_chs, out_chs, mode="bilinear", act_func="ReLU", dropout_rate=0.3):
         super().__init__()
         # 3 xil upsample mode: bilinear, nearest, tr_conv
         if mode == "tr_conv":
@@ -47,7 +47,7 @@ class UpSampling(nn.Module):
                 nn.Conv2d(in_chs, in_chs // 2, kernel_size=1),  # kanallarni moslash
             )
         # skip connectiondan keyin: in_chs // 2 (upsampled) + in_chs // 2 (skip) = in_chs
-        self.conv = UNetBlock(in_chs, out_chs)
+        self.conv = UNetBlock(in_chs, out_chs, act_func=act_func, dropout_rate=dropout_rate)
 
     def forward(self, x1, x2):
         x1 = self.up(x1)
@@ -71,25 +71,28 @@ class FinalConv(nn.Module):
 
 
 class UNet(nn.Module):
-    def __init__(self, in_chs, ch_list=[64, 128], n_cls=2, up_method="tr_conv", act_func="ReLU"):
+    def __init__(self, in_chs, ch_list=(64, 128, 256, 512), n_cls=2, up_method="tr_conv",
+                 act_func="ReLU", dropout_rate=0.1):
         super().__init__()
         # viii: for loop va ch_list
-        self.init_conv = UNetBlock(in_chs, ch_list[0], act_func=act_func)
+        self.init_conv = UNetBlock(in_chs, ch_list[0], act_func=act_func, dropout_rate=dropout_rate)
 
         self.encoders = nn.ModuleList()
         for i in range(len(ch_list) - 1):
             ks = 3 if i == 0 else 5  # iii: turli kernel
-            self.encoders.append(DownSampling(ch_list[i], ch_list[i + 1], ks=ks, p=ks // 2, act_func=act_func))
+            self.encoders.append(DownSampling(ch_list[i], ch_list[i + 1], ks=ks, p=ks // 2,
+                                              act_func=act_func, dropout_rate=dropout_rate))
 
         self.decoders = nn.ModuleList()
         reversed_chs = list(reversed(ch_list))
         for i in range(len(reversed_chs) - 1):
-            self.decoders.append(UpSampling(reversed_chs[i], reversed_chs[i + 1], mode=up_method))
+            self.decoders.append(UpSampling(reversed_chs[i], reversed_chs[i + 1], mode=up_method,
+                                            act_func=act_func, dropout_rate=dropout_rate))
 
-        # TODO (17-topshiriq): train paytida nn.CrossEntropyLoss ishlatamiz.
-        # U softmax'ni o'zi ichida hisoblaydi va "logits" kutadi.
-        # Bu yerda apply_softmax=True qolsa nima bo'ladi? O'ylab ko'ring va tuzating.
-        self.classifier = FinalConv(ch_list[0], n_cls, apply_softmax=True)
+        # apply_softmax=False: nn.CrossEntropyLoss softmax'ni o'zi ichida hisoblaydi va
+        # "logits" kutadi. Bu yerda ham softmax qilinsa, u ikki marta ishlaydi va
+        # gradientlar kichrayib, model sekin o'rganadi.
+        self.classifier = FinalConv(ch_list[0], n_cls, apply_softmax=False)
 
     def forward(self, x):
         features = [self.init_conv(x)]
@@ -105,5 +108,5 @@ class UNet(nn.Module):
 
 
 if __name__ == "__main__":
-    m = UNet(in_chs=3, ch_list=[64, 128, 256], n_cls=2)
+    m = UNet(in_chs=3, n_cls=2)
     print(m(torch.rand(2, 3, 224, 224)).shape)  # [2, 2, 224, 224] bo'lishi kerak

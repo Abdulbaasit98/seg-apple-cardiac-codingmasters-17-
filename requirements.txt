@@ -1,9 +1,10 @@
 torch
 torchvision
-segmentation-models-pytorch
+segmentation-models-pytorch>=0.4
 albumentations
 matplotlib
 numpy
 pillow
 tqdm
+pandas
 kaggle
