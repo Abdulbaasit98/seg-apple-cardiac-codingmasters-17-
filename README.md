@@ -39,5 +39,23 @@ python main.py --dataset cardiac --compare unet_scratch segformer   # yonma-yon 
 ```
 Natijalar: `outputs/{dataset}/{model}/` (`curves.png`, `inference.png`, `test_metrics.json`, `best_model.pt`).
 
+## 1-qism: Image Classification (`classification/`)
+Imagenette va Flickr8k, ikkalasi ham `torchvision.datasets` orqali.
+Flickr8k'da class yo'q (faqat izohlar), shuning uchun class'lar izohlardagi kalit so'zlardan olinadi:
+`dog` / `child` / `adult` (5 izohdan kamida 3 tasida uchrasa; noaniq rasmlar tashlanadi).
+
+| Tajriba | Model | Nima qo'shilgan |
+|---|---|---|
+| `baseline` | SimpleCNN, 0 dan | oldingi darslardagi training loop |
+| `improved` | ResNet18, 0 dan | kuchli augmentatsiya, AdamW, cosine lr, label smoothing |
+| `pretrained` | ResNet18, ImageNet | fine-tuning |
+
+```bash
+python classification/cls_main.py --dataset imagenette --exp baseline
+python classification/cls_main.py --dataset flickr8k --exp pretrained
+python classification/cls_main.py --dataset imagenette --compare baseline improved pretrained
+```
+Notebook: `17_topshiriq_classification.ipynb`.
+
 ## Natijalar
 Hali o'lchanmagan. Colab'da train qilingandan keyin shu yerga test natijalari jadvali va grafiklar qo'shiladi.
