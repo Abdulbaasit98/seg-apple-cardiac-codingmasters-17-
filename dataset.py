@@ -33,10 +33,15 @@ class SegDataset(Dataset):
         return len(self.img_paths)
 
     def __getitem__(self, idx):
-        img = np.array(Image.open(self.img_paths[idx]).convert("RGB"))
+        img = Image.open(self.img_paths[idx]).convert("RGB")
         # apple mask: mode "1" -> convert("L") -> 0/255; cardiac mask: 0/255
-        mask = np.array(Image.open(self.mask_paths[idx]).convert("L"))
-        mask = (mask > 127).astype(np.int64)  # 0 = fon, 1 = obyekt
+        mask = Image.open(self.mask_paths[idx]).convert("L")
+        # Ba'zi juftlarda mask o'lchami rasmnikidan farq qiladi -> maskani rasm o'lchamiga keltiramiz.
+        # NEAREST: piksel qiymatlari aralashmaydi, mask 0/255 holicha qoladi.
+        if mask.size != img.size:
+            mask = mask.resize(img.size, Image.NEAREST)
+        img = np.array(img)
+        mask = (np.array(mask) > 127).astype(np.int64)  # 0 = fon, 1 = obyekt
 
         if self.transform is not None:
             # albumentations: rasm va mask BIRGA o'zgaradi
