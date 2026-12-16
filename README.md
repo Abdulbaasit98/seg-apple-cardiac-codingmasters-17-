@@ -3,7 +3,8 @@
 CodingMasters-6 (TeachAI-UZ), 17-topshiriq.
 
 Ikki dataset uchun bitta umumiy kod. From-scratch UNet va `segmentation_models_pytorch` modellari
-(UNet, SegFormer, DeepLabV3+, FPN) bir xil sharoitda o'qitilib, solishtiriladi.
+(UNet, SegFormer) bir xil sharoitda o'qitilib, solishtirildi. Kodda DeepLabV3+ va FPN ham bor,
+lekin ular hali o'qitilmagan (pastdagi "Keyingi qadamlar" bo'limiga qarang).
 
 ## Datasetlar
 | | apple_disease | cardiac |
@@ -113,6 +114,15 @@ Barcha raqamlar: [`assets/test_metrics_all.json`](assets/test_metrics_all.json).
 5. **Tezlik:** UNet'da parametr 4 barobar kam (6.4M vs 22–24M), lekin u 2.5 barobar sekin (11–12 ms vs 4.5 ms). UNet 256×256 to'liq o'lchamda 64 kanal bilan ishlaydi (FLOPs ko'p), ResNet encoder esa rasmni boshidan kichraytiradi. Parametrlar soni tezlikni belgilamaydi. Amaliyot uchun SegFormer yoki smp_unet ham aniqroq, ham tezroq.
 
 **Cheklovlar:** apple_disease natijalari datasetning 30% qismida (`--subset 0.3`) va 15 epochda olingan. Tezlik T4 GPU'da, batch 16, FP32 rejimida o'lchangan.
+
+### Keyingi qadamlar (mentor feedback'i bo'yicha)
+- **DeepLabV3+ va FPN'ni o'qitish.** `models.py` da tayyor, faqat yurgizish kerak:
+  ```bash
+  python main.py --dataset cardiac --model deeplabv3plus
+  python main.py --dataset cardiac --model fpn
+  python main.py --dataset cardiac --compare unet_scratch smp_unet segformer deeplabv3plus fpn
+  ```
+- **apple_disease'ni to'liq datasetda o'qitish** (`--subset` siz, 11,297 juft). Hozirgi natijalar 30% qismda olingan.
 
 ## Classification natijalari
 
